@@ -20,6 +20,11 @@ out/
 # Environment files
 .env
 .env.*
+!.env.example
+backend-prototype*.env
+*.local.env
+*.credentials
+credentials.json
 
 # IDEs and editors
 .vscode/

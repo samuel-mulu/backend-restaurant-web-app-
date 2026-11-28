@@ -3,10 +3,29 @@ import "dotenv/config";
 const bool = (v?: string, d = false) =>
   v === undefined ? d : ["1", "true", "yes", "on"].includes(v.toLowerCase());
 
+const parseCsvOrigins = (value?: string): string[] =>
+  (value ?? "")
+    .split(",")
+    .map((origin) => origin.trim().toLowerCase().replace(/\/$/, ""))
+    .filter(Boolean);
+
+const restaurantName =
+  process.env.RESTAURANT_NAME?.trim() || "Restaurant";
+
+const corsOrigins = Array.from(
+  new Set([
+    ...parseCsvOrigins(process.env.CORS_ORIGINS),
+    ...parseCsvOrigins(process.env.CORS_ORIGIN),
+  ])
+);
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   isProd: process.env.NODE_ENV === "production",
   port: Number(process.env.PORT ?? 5000),
+
+  // Branding
+  restaurantName,
 
   // Database
   mongoUri: process.env.MONGO_URI as string,
@@ -20,6 +39,7 @@ export const env = {
   // Cookies / CORS
   cookieDomain: process.env.COOKIE_DOMAIN || undefined,
   corsOrigin: process.env.CORS_ORIGIN || undefined,
+  corsOrigins,
   secureCookies: bool(process.env.SECURE_COOKIES, false),
 
   // JWT
@@ -34,12 +54,12 @@ export const env = {
   smtpSecure: process.env.SMTP_SECURE === "true",
   smtpUser: process.env.SMTP_USER as string,
   smtpPass: process.env.SMTP_PASS as string,
-  smtpFromName: process.env.SMTP_FROM_NAME || "Longtea",
+  smtpFromName: process.env.SMTP_FROM_NAME?.trim() || restaurantName,
   smtpFromEmail: process.env.SMTP_FROM_EMAIL as string,
 
   // POS Printer Service
   posPrinterUrl: process.env.POS_PRINTER_URL || "http://localhost:7777",
-  posPrinterKey: process.env.POS_PRINTER_KEY || "pos-printer-secret-key-2024",
+  posPrinterKey: process.env.POS_PRINTER_KEY || "",
 
   // Restaurant Location
   restaurantLat: Number(process.env.RESTAURANT_LAT) || 0,

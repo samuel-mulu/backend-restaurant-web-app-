@@ -13,9 +13,8 @@ export interface PrintResult {
  * @returns Promise that resolves with print result
  */
 export async function printReceipt(receiptData: string): Promise<PrintResult> {
-  // Always use localhost - POS service runs on same PC as backend
+  // POS service typically runs on the same cashier PC as the API client path
   const printUrl = `${env.posPrinterUrl}/print`;
-  const printKey = env.posPrinterKey || "pos-printer-secret-key-2024";
 
   try {
     console.log(`[POS Printer] Sending print request to: ${printUrl}`);
@@ -27,7 +26,9 @@ export async function printReceipt(receiptData: string): Promise<PrintResult> {
       {
         headers: {
           "Content-Type": "application/json",
-          "X-Print-Key": printKey,
+          ...(env.posPrinterKey
+            ? { "X-Print-Key": env.posPrinterKey }
+            : {}),
         },
         timeout: 5000, // 5 second timeout (reduced for faster response)
       }

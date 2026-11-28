@@ -15,6 +15,10 @@ npm-debug.log*
 .env.*
 !.env.example
 env.production.example
+backend-prototype*.env
+*.local.env
+*.credentials
+credentials.json
 
 README.md
 API_DOCUMENTATION.md
@@ -30,8 +34,14 @@ AppIcons (1)
 
 src/seeders/*
 !src/seeders/seedInitialOwner.ts
+!src/seeders/syncIndexes.ts
 src/scripts
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
+docker-compose*.yml
+docker/
 
 testTotal.ts
 total_test_output.txt
-backend-prototype1-web-app-.env
+

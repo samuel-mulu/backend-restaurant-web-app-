@@ -1,5 +1,6 @@
 import { Server, ServerOptions } from "socket.io";
 import { Server as HttpServer } from "http";
+import { env } from "../config/env";
 import {
   startOrderChangeStream,
   startInventoryChangeStream,
@@ -13,7 +14,11 @@ export const initSockets = (
 ) => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CORS_ORIGINS?.split(",") || ["http://localhost:3000"],
+      origin: env.isProd
+        ? env.corsOrigins
+        : env.corsOrigins.length > 0
+          ? env.corsOrigins
+          : true,
       methods: ["GET", "POST"],
       credentials: true,
     },

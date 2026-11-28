@@ -1,0 +1,43 @@
+# Reusable single-restaurant API deploy
+#
+# Build the shared image once (from repo root):
+#   docker build -t restaurant-backend:1.0.0 .
+#
+# For each restaurant, copy this folder, fill .env, then:
+#   docker compose --env-file .env -f compose.yml up -d
+#
+# COMPOSE_PROJECT_NAME isolates containers/networks per restaurant.
+# MongoDB is external — set MONGO_URI in .env.
+
+services:
+  api:
+    image: restaurant-backend:${APP_VERSION:-1.0.0}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-5000}:5000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true

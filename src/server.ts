@@ -12,7 +12,11 @@ async function main() {
   const server = http.createServer(app); // ⬅ http server for socket.io
   initSockets(server, {
     cors: {
-      origin: (process.env.CORS_ORIGINS || "*").split(","),
+      origin: env.isProd
+        ? env.corsOrigins
+        : env.corsOrigins.length > 0
+          ? env.corsOrigins
+          : true,
       credentials: true,
     },
   });

@@ -1,4 +1,5 @@
 import { OrderDoc } from "../../modules/orders/order.model";
+import { env } from "../../config/env";
 
 /**
  * Format order data into a receipt text optimized for thermal printers (58mm width)
@@ -6,7 +7,7 @@ import { OrderDoc } from "../../modules/orders/order.model";
  */
 export function formatReceipt(order: OrderDoc): string {
   const MAX_LINE_WIDTH = 32;
-  const restaurantName = "3T Juice House";
+  const restaurantName = env.restaurantName;
 
   // Helper function to center text
   const center = (text: string, width: number = MAX_LINE_WIDTH): string => {
@@ -161,7 +162,7 @@ function wrapText(text: string, width: number): string[] {
  */
 export function formatMergedReceipt(orders: OrderDoc[]): string {
   const MAX_LINE_WIDTH = 32;
-  const restaurantName = "3T Juice House";
+  const restaurantName = env.restaurantName;
 
   const center = (text: string, width: number = MAX_LINE_WIDTH): string => {
     const padding = Math.max(0, Math.floor((width - text.length) / 2));
